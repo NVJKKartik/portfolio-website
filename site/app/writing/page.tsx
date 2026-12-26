@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { og } from '@/lib/meta';
-import { posts, snapshotAt, splitTitle } from '@/content/writing';
+import { posts, snapshotAt } from '@/content/writing';
 import Paper from '@/components/page/Paper';
 import w from './writing.module.css';
 
@@ -18,31 +18,24 @@ export default function WritingIndex() {
   return (
     <Paper current="/#writing">
       <header className={w.head}>
-        <p className={w.kick}>Technical writing · {posts.length} posts on DEV and Medium</p>
-        <h1>Most of them start with the bug.</h1>
+        <h1>Writing</h1>
+        <p className={w.lede}>{posts.length} posts from DEV and Medium. Most of them start with a bug.</p>
       </header>
       {Object.entries(groups).map(([m, items], k) => (
         <section key={m} className={w.month} aria-labelledby={`m-${k}`}>
           <h2 id={`m-${k}`}>{m}</h2>
           <ol>
-            {items.map(x => {
-              const [setup, turn] = splitTitle(x.title);
-              return (
-                <li key={x.slug}>
-                  <Link href={`/writing/${x.slug}/`} transitionTypes={['nav-forward']}>
-                    <span className={w.ti}>
-                      {setup && <span className={w.setup}>{setup} </span>}
-                      <span className={w.turn}>{turn}</span>
-                    </span>
-                    <span className={w.x}>{x.excerpt}</span>
-                    <span className={w.meta}>
-                      {x.source} · {x.readingMinutes} min
-                      <i aria-hidden style={{ width: `${x.readingMinutes * 10}px` }} />
-                    </span>
-                  </Link>
-                </li>
-              );
-            })}
+            {items.map(x => (
+              <li key={x.slug}>
+                <Link href={`/writing/${x.slug}/`} transitionTypes={['nav-forward']}>
+                  <span className={w.ti}>{x.title}</span>
+                  <span className={w.x}>{x.excerpt}</span>
+                  <span className={w.meta}>
+                    {x.source}, {x.readingMinutes} min
+                  </span>
+                </Link>
+              </li>
+            ))}
           </ol>
         </section>
       ))}

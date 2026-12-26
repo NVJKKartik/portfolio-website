@@ -2,21 +2,20 @@ import Link from 'next/link';
 import { profile } from '@/content/profile';
 import s from './SiteHeader.module.css';
 
-// One page holds everything; the nav jumps within it. Records, posts and sources keep their own URLs.
 const NAV = [
   ['Work', '/#work'],
+  ['Papers', '/#papers'],
   ['Writing', '/#writing'],
   ['About', '/#about'],
   ['Contact', '/#contact'],
 ] as const;
 
-/** One header for the whole site. Over the hall it sits on the render; on paper pages it's ink. */
-export default function SiteHeader({ tone, current, hideName }: { tone: 'light' | 'dark'; current?: string; hideName?: boolean }) {
+/** The header of every page but the home page, where the desk carries its own. */
+export default function SiteHeader({ current }: { current?: string }) {
   return (
-    <header className={`${s.bar} ${tone === 'light' ? s.light : ''}`}>
-      <Link href="/" className={s.name} aria-label={`${profile.fullName}, the hall`} data-hide={hideName || undefined}>
-        <span className={s.full}>{profile.fullName}</span>
-        <span className={s.short}>{profile.name}</span>
+    <header className={s.bar}>
+      <Link href="/" className={s.name}>
+        {profile.fullName}
       </Link>
       <nav aria-label="Site">
         {NAV.map(([label, href]) => (

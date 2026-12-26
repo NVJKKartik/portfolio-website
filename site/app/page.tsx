@@ -1,147 +1,130 @@
 import Link from 'next/link';
-import SiteHeader from '@/components/SiteHeader';
-import Hall from '@/components/hall/Hall';
-import WorkIndex from '@/components/home/WorkIndex';
-import Strike from '@/components/home/Strike';
-import Holes from '@/components/home/Holes';
-import { rows, rowYears } from '@/content/hall';
+import Desk from '@/components/desk/Desk';
+import { experience, offClock } from '@/content/experience';
 import { profile } from '@/content/profile';
-import { holes, offClock } from '@/content/holes';
-import { journey } from '@/content/journey';
-import { startHere } from '@/content/start';
-import { posts, splitTitle } from '@/content/writing';
+import { papers, products } from '@/content/works';
+import { posts } from '@/content/writing';
 import s from './home.module.css';
 
-const day = (iso: string) =>
-  new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
-// Archivo keeps ₹ in its latin-ext file (86 KB), fetched for this one character; it borrows the system font.
-const Rupee = () => <span className={s.sys}>₹</span>;
-const rupee = (t: string) => t.split('₹').flatMap((part, i) => (i ? [<Rupee key={i} />, part] : [part]));
+const month = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+const places = [...new Set(products.map(w => w.place))];
 
-// One page: the room, then the lights come on for everything I've worked on, the writing, the rabbit
-// holes, and how to reach me.
+// The desk, then the same works as plain links, the papers, the writing, and who made all this.
 export default function Home() {
-  const years = rows.map(rowYears);
   const [user, domain] = profile.email.split('@');
   return (
-    <>
-      <SiteHeader tone="light" hideName />
-      <main id="main">
-        <div className="dark">
-          <Hall rows={rows} years={years} name={profile.fullName} intro={profile.wall} proof={profile.proof} />
-        </div>
+    <main id="main">
+      <Desk />
+      <div className={s.page}>
+        <section id="work" className={s.section} aria-labelledby="work-h">
+          <h2 id="work-h">Work</h2>
+          <div>
+            {places.map(p => (
+              <div key={p} className={s.group}>
+                <h3>{p}</h3>
+                <ul className={s.rows}>
+                  {products
+                    .filter(w => w.place === p)
+                    .map(w => (
+                      <li key={w.id}>
+                        <Link href={w.href} transitionTypes={['nav-forward']}>
+                          <b>{w.name}</b>
+                          <span>{w.short}</span>
+                          <time>{w.year}</time>
+                        </Link>
+                      </li>
+                    ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </section>
 
-        <div className={s.lit}>
-          <section id="work" className={s.section} aria-labelledby="work-h">
-            <h2 id="work-h" className={s.kick}>
-              Start here
-            </h2>
-            <ol className={s.start}>
-              {startHere.map(x => (
-                <li key={x.id}>
-                  <Link href={x.href} transitionTypes={['nav-forward']}>
-                    <img src={x.image.src} alt="" loading="lazy" />
-                    <span className={s.side}>{x.side}</span>
-                    <b>{x.title}</b>
-                    <span className={s.callLine}>{x.line}</span>
+        <section id="papers" className={s.section} aria-labelledby="papers-h">
+          <h2 id="papers-h">Papers and a patent</h2>
+          <ul className={s.papers}>
+            {papers.map(w => (
+              <li key={w.id}>
+                <Link href={w.href} transitionTypes={['nav-forward']}>
+                  <b>{w.paper!.title}</b>
+                </Link>
+                <span>{w.short}</span>
+                <small>
+                  {w.paper!.venue}. {w.paper!.authors.split(',')[0]}.
+                </small>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section id="writing" className={s.section} aria-labelledby="writing-h">
+          <h2 id="writing-h">Writing</h2>
+          <div>
+            <ul className={s.posts}>
+              {posts.slice(0, 5).map(p => (
+                <li key={p.slug}>
+                  <Link href={`/writing/${p.slug}/`} transitionTypes={['nav-forward']}>
+                    <b>{p.title}</b>
+                    <time dateTime={p.date}>{month(p.date)}</time>
                   </Link>
                 </li>
               ))}
-            </ol>
-            <h3 className={s.kick}>Everything I’ve worked on, newest first</h3>
-            <WorkIndex rows={rows} years={years} />
-          </section>
-
-          <section id="writing" className={s.section} aria-labelledby="writing-h">
-            <p className={s.kick}>Technical writing</p>
-            <h2 id="writing-h" className={s.h} aria-label="Posts about what broke.">
-              Posts about what <Strike>worked</Strike> broke.
-            </h2>
-            <ol className={s.titles}>
-              {posts.slice(0, 4).map(p => {
-                const [setup, turn] = splitTitle(p.title);
-                return (
-                  <li key={p.slug}>
-                    <Link href={`/writing/${p.slug}/`} transitionTypes={['nav-forward']}>
-                      <span className={s.ti}>
-                        {setup && <span className={s.setup}>{setup} </span>}
-                        <span className={s.turn}>{turn}</span>
-                      </span>
-                      <small>
-                        {p.source} · {p.readingMinutes} min · {day(p.date)}
-                      </small>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ol>
-            <Link className={s.more} href="/writing/">
-              All {posts.length} posts →
-            </Link>
-          </section>
-
-          <section id="about" className={s.section} aria-labelledby="about-h">
-            <h2 id="about-h" className={s.h}>
-              Rabbit holes, not hobbies.
-            </h2>
-            <p className={s.sub}>
-              An agent, a classroom, a lung scan, a market, a brain: I open the black box and poke at the mechanism until it makes sense. At work, so
-              far:
+            </ul>
+            <p className={s.more}>
+              <Link href="/writing/">All {posts.length} posts</Link>
             </p>
-            <div className={s.about}>
-              <div className={s.words}>
-                {profile.about.map((t, i) => (
-                  <p key={i}>{t}</p>
-                ))}
-                <h3 className={s.pathHead}>The path</h3>
-                <ol className={s.path}>
-                  {[...journey].reverse().map(j => (
-                    <li key={j.id}>
-                      <span>{j.when}</span>
-                      <b>{j.place}</b>
-                      {j.role && <em>{j.role}</em>}
-                    </li>
-                  ))}
-                </ol>
-              </div>
-              <Holes holes={holes} />
+          </div>
+        </section>
+
+        <section id="about" className={s.section} aria-labelledby="about-h">
+          <h2 id="about-h">About</h2>
+          <div>
+            <div className={s.words}>
+              {profile.about.map(t => (
+                <p key={t}>{t}</p>
+              ))}
             </div>
-            <h3 className={s.offHead}>Off the clock, currently</h3>
-            <ul className={s.off}>
-              {offClock.map(o => (
-                <li key={o.field}>
-                  <b>{o.field}</b>
-                  <span>{rupee(o.poke)}</span>
+            <ul className={s.jobs}>
+              {experience.map(e => (
+                <li key={e.place}>
+                  <h3>{e.place}</h3>
+                  <p>
+                    <b>{e.role}</b>
+                    <time>{e.when}</time>
+                    <span>{e.what}</span>
+                  </p>
                 </li>
               ))}
             </ul>
-          </section>
+            <h3 className={s.holes}>Rabbit holes, not hobbies</h3>
+            <dl className={s.off}>
+              {offClock.map(([field, poke]) => (
+                <div key={field}>
+                  <dt>{field}</dt>
+                  <dd>{poke}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </section>
 
-          <section id="contact" className={`${s.section} ${s.contact}`} aria-labelledby="contact-h">
-            <h2 id="contact-h" className={s.kick}>
-              Got a rabbit hole for me?
-            </h2>
+        <section id="contact" className={s.section} aria-labelledby="contact-h">
+          <h2 id="contact-h">Contact</h2>
+          <div>
             <a className={s.mail} href={`mailto:${profile.email}`}>
               {user}
               <wbr />@{domain}
             </a>
             <p className={s.links}>
-              {profile.links.map(l => (
-                <a key={l.label} href={l.href} target="_blank" rel="noreferrer me">
-                  {l.label} ↗
+              {profile.links.map(([label, href]) => (
+                <a key={href} href={href} target="_blank" rel="noreferrer me">
+                  {label}
                 </a>
               ))}
             </p>
-            <p className={s.receipts}>
-              Based in {profile.city}. <Link href="/receipts/">Receipts</Link> for every fact on this site.
-            </p>
-          </section>
-          <footer className={s.end}>
-            <p>Thanks for walking through.</p>
-            <a href="#main">Back to the hall ↑</a>
-          </footer>
-        </div>
-      </main>
-    </>
+          </div>
+        </section>
+      </div>
+    </main>
   );
 }

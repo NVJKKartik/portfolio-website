@@ -6,10 +6,9 @@ export default function NotFound() {
   return (
     <Paper>
       <header className={p.head}>
-        <p className={p.kicker}>404</p>
-        <h1>Nothing hangs here.</h1>
+        <h1>That page isn’t here.</h1>
         <p className={p.lede}>
-          This page doesn’t exist. Everything that does is in the <Link href="/">hall</Link> or in its <Link href="/#work">list of every work</Link>.
+          Try <Link href="/">the home page</Link>, or the <Link href="/#work">list of everything I’ve worked on</Link>.
         </p>
       </header>
     </Paper>
