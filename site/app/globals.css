@@ -1,45 +1,20 @@
-/* ─── Tokens: the hall's materials ───────────────────────────────────── */
+/* ─── Tokens ─────────────────────────────────────────────────────────── */
 :root {
-  --basalt: #1c1c1b; /* the room at night, and every dark page ground */
-  --floor: #3f3e3b;
-  --concrete: #96928a;
-  --glass: #8fb7a6;
-  --glass-deep: #3d5a50;
-  --daylight: #eef1ec;
-  --paper: #f8f1e4; /* warm cream: every reading page, and the lights-on half of the home page */
-  --paper-2: #efe5d2;
-  --ink: #1e1b17;
-  --ink-2: #4f483e;
-  --ink-3: #6f675b; /* 4.96:1 on paper */
-  --line-paper: #e0d5c1;
-  --on-dark: #f3f1ec;
-  --on-dark-2: #bdb9b0;
-  --accent: #e2552b; /* tomato: my hand (what I did), links, "you are here". Fills and large type only */
-  --accent-ink: #b8401c; /* the same tomato, dark enough (4.9:1) for small text on paper */
-  --team: #3d7a64; /* glass green, deepened: the people I made it with */
-  --wide: 122%; /* Archivo's width axis for display type: chunky and friendly, not a poster */
+  --ground: #f0f2f5; /* the desk, and every page */
+  --ink: #12151a;
+  --ink-2: #3d4550;
+  --ink-3: #5c6470;
+  --line: #d9dde3;
+  --soft: #e4e7ec;
+  --link: #1f4fff;
 
-  /* Surface-relative tokens; dark sections override them. */
-  --line: var(--line-paper);
-  --mute: var(--ink-3);
-  --accent-on: var(--accent);
-
-  --f-sans: var(--font-archivo), 'Helvetica Neue', Arial, sans-serif;
+  --f-sans: var(--font-geist), 'Helvetica Neue', Arial, sans-serif;
   --f-mono: var(--font-mono), ui-monospace, 'SF Mono', Menlo, monospace;
-  --gutter: clamp(16px, 4vw, 56px);
+  --gutter: clamp(20px, 4vw, 56px);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-  --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
 
   color-scheme: light;
-}
-.dark {
-  --line: #34332f;
-  --mute: #a19d94;
-  --accent-on: #e0936c;
-  background: var(--basalt);
-  color: var(--on-dark);
-  color-scheme: dark;
 }
 
 /* ─── Base ───────────────────────────────────────────────────────────── */
@@ -52,11 +27,11 @@ html {
   -webkit-text-size-adjust: 100%;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
-  scroll-padding-top: 80px;
+  scroll-padding-top: 32px;
 }
 body {
   margin: 0;
-  background: var(--paper);
+  background: var(--ground);
   color: var(--ink);
   font-family: var(--f-sans);
   font-size: 17px;
@@ -72,7 +47,7 @@ video {
 }
 a {
   color: inherit;
-  text-decoration-thickness: 1px;
+  text-decoration-thickness: from-font;
   text-underline-offset: 0.2em;
 }
 button {
@@ -89,12 +64,12 @@ h3 {
   text-wrap: balance;
 }
 :focus-visible {
-  outline: 2px solid var(--accent-on);
+  outline: 2px solid var(--link);
   outline-offset: 3px;
   border-radius: 2px;
 }
 ::selection {
-  background: #d9e7df;
+  background: #cfdcff;
   color: var(--ink);
 }
 .sr-only {
@@ -114,7 +89,7 @@ h3 {
   top: -60px;
   z-index: 100;
   background: var(--ink);
-  color: var(--paper);
+  color: var(--ground);
   padding: 10px 14px;
   font-size: 14px;
 }
@@ -172,7 +147,7 @@ h3 {
 .prose {
   font-size: clamp(18px, 1.25vw, 19.5px);
   line-height: 1.68;
-  color: #222220;
+  color: var(--ink);
 }
 .prose > * + * {
   margin-top: 1.05em;
@@ -187,7 +162,6 @@ h3 {
 }
 .prose h2 {
   font-size: 1.42em;
-  font-stretch: 108%;
 }
 .prose h3 {
   font-size: 1.2em;
@@ -196,7 +170,7 @@ h3 {
   font-size: 1.04em;
 }
 .prose a {
-  color: var(--accent-ink);
+  color: var(--link);
 }
 .prose ul,
 .prose ol {
@@ -208,18 +182,18 @@ h3 {
 .prose blockquote {
   margin-inline: 0;
   padding-left: 1em;
-  border-left: 2px solid var(--glass);
+  border-left: 2px solid var(--link);
   color: var(--ink-2);
 }
 .prose code {
   font-family: var(--f-mono);
   font-size: 0.84em;
-  background: var(--paper-2);
+  background: var(--soft);
   padding: 0.1em 0.35em;
   border-radius: 3px;
 }
 .prose pre {
-  background: #1f201f;
+  background: #17191d;
   color: #ecebe6;
   padding: 18px 20px;
   overflow-x: auto;
@@ -246,7 +220,7 @@ h3 {
 }
 .prose hr {
   border: 0;
-  border-top: 1px solid var(--line-paper);
+  border-top: 1px solid var(--line);
   margin: 2.4em 0;
 }
 .prose table {
@@ -260,6 +234,159 @@ h3 {
 .prose td {
   text-align: left;
   padding: 8px 12px 8px 0;
-  border-bottom: 1px solid var(--line-paper);
+  border-bottom: 1px solid var(--line);
   vertical-align: top;
+}
+
+/* ─── Drawn screens: on the desk and on the work pages (lib/screens.ts) ─ */
+.screen {
+  height: auto;
+  aspect-ratio: 62 / 42;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow:
+    0 0 0 1px #dfe3ea,
+    -26px 44px 70px rgba(26, 37, 80, 0.17);
+  padding: 24px 28px;
+  font-size: 16px;
+  line-height: 1.4;
+  color: var(--ink);
+}
+.screen h3 {
+  margin: 0 0 12px;
+  font-size: 20px;
+  line-height: 1.25;
+  font-weight: 580;
+  letter-spacing: -0.01em;
+}
+.screen p {
+  margin: 0;
+}
+.screen .r {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+  border-top: 1px solid #e8ebf0;
+}
+.screen .r b {
+  font-weight: 500;
+}
+.screen .r span {
+  color: var(--ink-3);
+  text-align: right;
+}
+.screen .r.bad b {
+  font-weight: 580;
+}
+.screen .r.bad span {
+  color: #c01a36;
+  font-weight: 560;
+}
+.screen .q {
+  width: fit-content;
+  max-width: 82%;
+  margin-bottom: 10px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: #f1f3f7;
+}
+.screen .q.me {
+  margin-left: auto;
+  background: #e4eaff;
+}
+.screen .q.bad {
+  background: #ffe1e5;
+  box-shadow: inset 0 0 0 2px #e23a54;
+}
+.screen .q.mark {
+  background: #fff;
+  box-shadow: inset 0 0 0 2px var(--c);
+  font-weight: 560;
+}
+.screen .add,
+.screen .del {
+  padding: 11px 14px;
+}
+.screen .add {
+  margin-bottom: 14px;
+  background: #dcf5e4;
+}
+.screen .del {
+  background: #ffe6e9;
+  color: #7c2836;
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+.screen .code {
+  margin-bottom: 10px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: #f1f3f7;
+  font: 14.5px/1.5 var(--f-mono);
+}
+.screen.key {
+  display: flex;
+  flex-direction: column;
+  background: var(--c);
+  color: #fff;
+}
+.screen.key h3 {
+  margin-bottom: auto;
+  padding-bottom: 18px;
+  font-size: 32px;
+  line-height: 1.12;
+  letter-spacing: -0.022em;
+  text-wrap: balance;
+}
+.screen.key .r {
+  border-color: rgba(255, 255, 255, 0.28);
+}
+.screen.key .r span {
+  color: #fff;
+}
+/* A phone's desk: the same screen, set to fit between the top edge and the text. */
+.screen.small {
+  padding: 16px 18px;
+  font-size: 14.5px;
+  line-height: 1.32;
+}
+.screen.small h3 {
+  margin-bottom: 8px;
+  font-size: 17px;
+}
+.screen.small.key h3 {
+  margin-bottom: auto;
+  font-size: 24px;
+}
+.screen.small .r {
+  padding: 6.5px 0;
+}
+.screen.small .q {
+  margin-bottom: 8px;
+  padding: 9px 13px;
+}
+.screen.small :is(.add, .del) {
+  padding: 8px 12px;
+}
+.screen.small .code {
+  font-size: 12.5px;
+}
+@media (max-height: 740px) {
+  .screen.small {
+    padding: 11px 16px;
+    font-size: 14px;
+  }
+  .screen.small h3 {
+    margin-bottom: 5px;
+    font-size: 16px;
+  }
+  .screen.small .r {
+    padding: 4px 0;
+  }
+  .screen.small .q {
+    margin-bottom: 6px;
+    padding: 7px 12px;
+  }
 }

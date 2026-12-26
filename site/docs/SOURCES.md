@@ -1,6 +1,6 @@
 # Source & content record
 
-Checked 2026-09-25. The machine-readable version is `content/sources.ts`, and it is published at `/receipts/`.
+Checked 2026-09-25, for the site as it was then. Since 26 Dec 2026 the site shows fewer works and none of the numbers below, and the `/receipts/` page that published this list is gone. The facts and their sources still hold.
 
 | Claim on the site                                                                                                                                                                                                    | Source                                                         | Notes                                                                                                                                                     |
 | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |

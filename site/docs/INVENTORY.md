@@ -1,5 +1,7 @@
 # Content inventory (internal)
 
+> Written for the site before 26 Dec 2026. The easels, plates, interface studies and `/receipts/` it mentions are gone; the works and papers are now in `content/works.ts`.
+
 Built from three inputs: the original portfolio (`../src`, live at nvjkkartik.netlify.app), the first redesign (this `site/`), and public sources. Verification detail lives here and in `SOURCES.md`, not on the site.
 
 ## Background and journey

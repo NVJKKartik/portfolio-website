@@ -56,11 +56,10 @@ for await (const file of html(OUT)) {
     }
     if (!(await resolves(r, file))) errors.push(`${page}: broken internal reference ${r}`);
   }
-  // Hash links into the homepage must land on a real id or on an easel in the hall (data-exhibit).
+  // Hash links into the homepage must land on a real id.
   for (const [, id] of src.matchAll(/href="\/#([\w-]+)"/g)) {
     const home = await readFile(join(OUT, 'index.html'), 'utf8');
-    if (!home.includes(`id="${id}"`) && !home.includes(`data-exhibit="${id}"`))
-      errors.push(`${page}: /#${id} is neither an id nor an easel in the hall`);
+    if (!home.includes(`id="${id}"`)) errors.push(`${page}: /#${id} is not an id on the home page`);
   }
 }
 
