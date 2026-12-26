@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { profile } from '@/content/profile';
 import { screenNote, workById, works } from '@/content/works';
+import { isCompact } from './compact';
 import type { Desk as Engine } from './engine';
 import s from './Desk.module.css';
 
@@ -31,10 +32,10 @@ export default function Desk() {
   const pick = useCallback((id: string) => {
     setOn(id);
     setOpen(id);
-    setStep(innerWidth < 760 ? 0 : -1);
+    setStep(isCompact() ? 0 : -1);
     // Bring the whole desk back into view first, if the page has scrolled past part of it.
     const box = section.current!.getBoundingClientRect();
-    if (innerWidth < 760) scrollBy({ top: Math.min(0, box.bottom - innerHeight), behavior: 'instant' });
+    if (isCompact()) scrollBy({ top: Math.min(0, box.bottom - innerHeight), behavior: 'instant' });
     else if (box.top < -40) scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
   const close = useCallback(() => {
@@ -90,7 +91,7 @@ export default function Desk() {
   useEffect(() => engine.current?.focus(step), [step]);
   // A phone's open chip covers the page: hold the scroll until it is put back.
   useEffect(() => {
-    if (!open || innerWidth >= 760) return;
+    if (!open || !isCompact()) return;
     document.documentElement.style.overflow = 'hidden';
     return () => void (document.documentElement.style.overflow = '');
   }, [open]);
@@ -120,7 +121,7 @@ export default function Desk() {
           <p className={s.short}>{w.short}</p>
           {open ? (
             <>
-              <ol onPointerLeave={e => e.pointerType !== 'touch' && innerWidth >= 760 && setStep(-1)}>
+              <ol onPointerLeave={e => e.pointerType !== 'touch' && !isCompact() && setStep(-1)}>
                 {w.steps.map((x, i) => (
                   <li key={x.line}>
                     <button
@@ -140,7 +141,7 @@ export default function Desk() {
                   Put it back
                 </button>
               </div>
-              <small>{screenNote(w)}</small>
+              <small>{screenNote}</small>
             </>
           ) : (
             <div className={s.acts}>

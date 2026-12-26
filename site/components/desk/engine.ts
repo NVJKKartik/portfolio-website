@@ -1,8 +1,8 @@
 import * as T from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { CSS3DObject, CSS3DRenderer } from 'three/addons/renderers/CSS3DRenderer.js';
 import type { Work } from '@/content/works';
 import { screenHtml } from '@/lib/screens';
+import { isCompact } from './compact';
 
 // The desk: every work is a chip. Picking one up lifts it off the desk, and the four screens that explain
 // it rise out of the package. The camera never moves; on a phone the desk is taller than the screen and
@@ -25,8 +25,6 @@ type Opts = {
   onStep: (step: number) => void;
 };
 export type Desk = { select: (id: string) => void; setOpen: (id: string | null) => void; focus: (step: number) => void; dispose: () => void };
-
-export const isPhone = () => innerWidth < 760;
 
 const BIG = new Set(['epoch', 'error-feed', 'trajectdb', 'omega']);
 /** Back row first. The big four sit in the middle of the desk. */
@@ -55,7 +53,6 @@ export function createDesk(o: Opts): Desk {
   renderer.toneMapping = T.NeutralToneMapping;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = T.VSMShadowMap;
-  const css = new CSS3DRenderer({ element: o.layer });
   const scene = new T.Scene();
   scene.background = new T.Color('#e4e7ea');
   const cam = new T.PerspectiveCamera(20, 1, 1, 400);
@@ -217,7 +214,7 @@ export function createDesk(o: Opts): Desk {
   })();
 
   // ── chips ──
-  type Card = { obj: CSS3DObject; el: HTMLElement; f: number; a: number };
+  type Card = { at: T.Object3D; el: HTMLElement; f: number; a: number };
   type Chip = {
     id: string;
     g: T.Group;
@@ -321,7 +318,7 @@ export function createDesk(o: Opts): Desk {
     cam.setViewOffset(W, H, off.x, off.y + pan(), W, H);
   };
   function layout() {
-    phone = isPhone();
+    phone = isCompact();
     const next = phone ? 'phone' : 'desk';
     if (mode !== next) {
       mode = next;
@@ -357,7 +354,6 @@ export function createDesk(o: Opts): Desk {
     H = stage.clientHeight;
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     renderer.setSize(W, H, false);
-    css.setSize(W, H);
     cam.aspect = W / H;
     cam.clearViewOffset();
     // Fit the whole desk into the room beside the text (or, on a phone, to the width of the screen).
@@ -415,8 +411,8 @@ export function createDesk(o: Opts): Desk {
     };
     if (phone) {
       const bottom = o.panel.getBoundingClientRect().top - stage.getBoundingClientRect().top;
-      cardH = clamp(bottom - 28, 190, 300);
-      cardW = Math.min(W - 40, 360);
+      cardW = Math.min(W - 40, 560);
+      cardH = clamp(bottom - 28, 190, cardW * 0.86);
       hit(0.3, clamp((bottom - 44) / H, 0.2, 0.8), 1.4, spot.chip);
       const px = hit(0.5, (14 + cardH / 2) / H, 5, spot.read);
       spot.cards.forEach(c => c.copy(spot.read));
@@ -426,12 +422,15 @@ export function createDesk(o: Opts): Desk {
     }
     cardW = 620;
     cardH = 420;
-    hit(0.452, 0.8, 1.6, spot.chip);
-    const px = hit(0.576, 0.672, 3.4, spot.cards[0]);
-    hit(0.652, 0.53, 5.2, spot.cards[1]);
-    hit(0.728, 0.388, 7, spot.cards[2]);
-    hit(0.804, 0.246, 8.8, spot.cards[3]);
-    const near = hit(0.69, 0.43, 8.6, spot.read);
+    // The stack was composed for a wide window: on a narrow one, squeeze it into what the text leaves.
+    const text = Math.max(0.375, (o.panel.offsetLeft + o.panel.offsetWidth + 24) / W);
+    const at = (x: number) => text + ((x - 0.375) / 0.625) * (1 - text);
+    hit(at(0.452), 0.8, 1.6, spot.chip);
+    const px = hit(at(0.576), 0.672, 3.4, spot.cards[0]);
+    hit(at(0.652), 0.53, 5.2, spot.cards[1]);
+    hit(at(0.728), 0.388, 7, spot.cards[2]);
+    hit(at(0.804), 0.246, 8.8, spot.cards[3]);
+    const near = hit(at(0.69), 0.43, 8.6, spot.read);
     const want = Math.min(W * 0.32, H * 0.52);
     spot.size = want / px / cardW;
     spot.grow = clamp(Math.min(W * 0.42, H * 0.7, 700) / (near * spot.size * cardW), 1, 1.6);
@@ -450,7 +449,7 @@ export function createDesk(o: Opts): Desk {
       const over = edge - (W - 34);
       if (over <= 0) break;
       [0.576, 0.652, 0.728, 0.804].forEach(
-        (x, k) => (shift[k] += (over / W) * ((k + 1) / 4)) && hit(x - shift[k], [0.672, 0.53, 0.388, 0.246][k], 3.4 + k * 1.8, spot.cards[k]),
+        (x, k) => (shift[k] += (over / W) * ((k + 1) / 4)) && hit(at(x) - shift[k], [0.672, 0.53, 0.388, 0.246][k], 3.4 + k * 1.8, spot.cards[k]),
       );
     }
   }
@@ -458,21 +457,32 @@ export function createDesk(o: Opts): Desk {
     const w = o.works.find(x => x.id === c.id)!;
     c.cards = w.steps.map((s, i) => {
       const el = document.createElement('div');
-      el.className = `screen${s.screen.key ? ' key' : ''}${phone ? ' small' : ''}`;
+      el.className = `screen${s.screen.key ? ' key' : ''}${cardW < 440 ? ' small' : ''}`;
       el.style.setProperty('--c', w.color);
       el.style.width = `${cardW}px`;
       el.style.height = `${cardH}px`;
       el.dataset.step = String(i);
       el.innerHTML = screenHtml(s.screen);
-      const obj = new CSS3DObject(el);
-      obj.visible = false;
-      scene.add(obj);
-      return { obj, el, f: 0, a: phone && i ? 0 : 1 };
+      el.style.visibility = 'hidden';
+      o.layer.append(el);
+      return { at: new T.Object3D(), el, f: 0, a: phone && i ? 0 : 1 };
     });
+  }
+  /** Where a screen lands in the picture, as one matrix. The perspective is worked out here rather than left to
+   *  nested CSS 3D layers, so every browser gets the same flat transform to apply. */
+  const M4 = new T.Matrix4();
+  function project(at: T.Object3D) {
+    at.updateMatrix();
+    const e = M4.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse).multiply(at.matrix).elements;
+    // For each clip row: how it changes along the screen's x, along its y (down), and its value at the top left.
+    const row = (k: number) => [e[k], -e[k + 4], e[k + 12] - (cardW / 2) * e[k] + (cardH / 2) * e[k + 4]];
+    const [x, y, w] = [row(0), row(1), row(3)];
+    const col = (i: number) => [((x[i] + w[i]) * W) / 2, ((w[i] - y[i]) * H) / 2, 0, w[i]];
+    return `matrix3d(${[...col(0), ...col(1), 0, 0, w[2], 0, ...col(2)].map(v => v / w[2]).join()})`;
   }
   function clearCards(c?: Chip) {
     for (const x of c ? [c] : chips) {
-      x.cards?.forEach(k => (scene.remove(k.obj), k.el.remove()));
+      x.cards?.forEach(k => k.el.remove());
       x.cards = undefined;
     }
   }
@@ -569,7 +579,7 @@ export function createDesk(o: Opts): Desk {
       from.y += 0.5;
       c.cards.forEach((l, i) => {
         const p = ease(clamp((c.t - 0.34 - (phone ? 0 : i * 0.07)) / 0.42));
-        l.obj.visible = p > 0;
+        l.el.style.visibility = p > 0 ? '' : 'hidden';
         if (!p) return;
         const is = step === i;
         const some = step >= 0 && mine;
@@ -577,10 +587,12 @@ export function createDesk(o: Opts): Desk {
         l.f = o.reduced ? +(some && is) : l.f + (+(some && is) - l.f) * near(8);
         l.a = o.reduced ? alpha : l.a + (alpha - l.a) * near(9);
         moving ||= Math.abs(alpha - l.a) + Math.abs(+(some && is) - l.f) > 0.004;
-        l.obj.position.lerpVectors(from, spot.cards[i], p).lerp(spot.read, l.f * p);
-        l.obj.scale.setScalar(spot.size * (0.18 + 0.82 * p) * (1 + l.f * (spot.grow - 1)));
+        l.at.position.lerpVectors(from, spot.cards[i], p).lerp(spot.read, l.f * p);
+        l.at.scale.setScalar(spot.size * (0.18 + 0.82 * p) * (1 + l.f * (spot.grow - 1)));
         Q.setFromEuler(E.set(0.14, yaw * 0.3, 0)).multiply(flat);
-        l.obj.quaternion.copy(Q).slerp(cam.quaternion, phone ? 0.9 * p : l.f * 0.42);
+        l.at.quaternion.copy(Q).slerp(cam.quaternion, phone ? 0.9 * p : l.f * 0.42);
+        l.el.style.transform = project(l.at);
+        l.el.style.zIndex = String(some && is ? 9 : i);
         l.el.style.opacity = (clamp(p * 5) * l.a).toFixed(3);
         l.el.style.pointerEvents = mine && p > 0.9 && l.a > 0.2 ? 'auto' : 'none';
       });
@@ -588,7 +600,6 @@ export function createDesk(o: Opts): Desk {
     veil.material.opacity = ease(clamp(most * 1.6)) * (phone ? 0.93 : 0.85);
     veil.visible = most > 0;
     renderer.render(scene, cam);
-    css.render(scene, cam);
     section.dataset.ready = '';
     if (moving) wake(120); // a slow machine takes longer: run until everything has settled
   }

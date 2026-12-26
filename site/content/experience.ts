@@ -22,7 +22,7 @@ export const experience: { place: string; role: string; when: string; what: stri
     place: 'NIT Puducherry',
     role: 'MLOps intern',
     when: 'December 2023 to January 2024',
-    what: 'Medical imaging models small enough to run in real time.',
+    what: 'Medical imaging models, cut down so they’re practical to use in real time.',
   },
   {
     place: 'Vocab.AI',

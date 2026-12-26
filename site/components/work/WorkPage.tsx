@@ -24,7 +24,7 @@ export default function WorkPage({ w }: { w: Work }) {
             </li>
           ))}
         </ol>
-        <p className={s.note}>{screenNote(w)}.</p>
+        <p className={s.note}>{screenNote}.</p>
         <div className={s.about}>
           {w.paper && (
             <section>

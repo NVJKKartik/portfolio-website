@@ -29,8 +29,11 @@
   inset: 0;
   pointer-events: none;
 }
-.layer * {
-  pointer-events: none;
+.layer > * {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
 }
 .intro {
   position: absolute;
@@ -160,7 +163,7 @@
   width: auto;
   max-width: 40em;
 }
-@media (min-width: 760px) and (max-width: 1360px) {
+@media (min-width: 1000px) and (max-width: 1360px), (min-width: 760px) and (max-width: 999px) and (orientation: landscape) {
   .intro,
   .panel {
     width: 270px;
@@ -173,7 +176,7 @@
     width: 320px;
   }
 }
-@media (min-width: 760px) and (max-height: 780px) {
+@media (min-width: 760px) and (max-height: 780px) and (orientation: landscape) {
   .intro {
     top: 30px;
   }
@@ -196,11 +199,13 @@
     display: none;
   }
 }
-@media (max-width: 759px) {
+/* The same query as compact.ts. */
+@media (max-width: 759px), (max-width: 999px) and (orientation: portrait) {
   .intro {
     top: 26px;
     right: var(--gutter);
     width: auto;
+    max-width: 420px;
   }
   .intro nav {
     justify-content: space-between;
@@ -226,6 +231,7 @@
     font-size: 30px;
   }
   .panel p {
+    max-width: 40em;
     margin: 8px 0 0;
     font-size: 16px;
     line-height: 1.42;

@@ -629,8 +629,8 @@ export const works: Work[] = [
         say('Wait. Is that what the question asks?'),
       ),
       last(
-        'Researchers no longer have to hunt by hand.',
-        'Finding these moments usually means reading every transcript.',
+        'The aim is to find these moments automatically.',
+        'Otherwise someone has to read every transcript and mark them by hand.',
         'A question about the units made them stop',
         row('Reads', 'The whole conversation'),
         row('Finds', 'The line that set it off'),
@@ -695,8 +695,8 @@ export const works: Work[] = [
     name: 'Lung nodules',
     place: 'NIT Puducherry',
     year: '2023',
-    short: 'Finds small growths on a lung scan, with models light enough for real time.',
-    what: 'Models that find small growths on a CT scan of the lungs and draw around them, made light enough to run in real time.',
+    short: 'Finds small growths on a lung scan, with models cut down to run on less.',
+    what: 'Models that find small growths on a CT scan of the lungs and draw around them, then cut down so they’re practical to use in real time.',
     steps: [
       step(
         'It starts with a scan of the lungs.',
@@ -727,7 +727,7 @@ export const works: Work[] = [
         'The same job, from a smaller model',
         row('Removed', 'Parts that don’t matter'),
         row('Stored in', 'Fewer bits'),
-        row('Runs', 'In real time'),
+        row('Meant for', 'Real-time use'),
       ),
     ],
     hard: 'The usual move in medical imaging is a bigger model. This went the other way.',
@@ -839,5 +839,4 @@ export const slugOf = (w: Work) => w.href.split('/')[2];
 export const products = works.filter(w => !w.paper);
 export const papers = works.filter(w => w.paper);
 /** What the drawn screens are, said wherever they appear. */
-export const screenNote = (w: Work) =>
-  w.place === 'Future AGI' && !w.paper ? 'Screens redrawn with example data' : 'Drawn with made-up examples, not results';
+export const screenNote = 'Drawn for this site, with made-up examples';

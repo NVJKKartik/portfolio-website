@@ -1,4 +1,4 @@
-// A small drawn screen: one step of how a product works. The desk (three's CSS3D layer) and the work
+// A small drawn screen: one step of how a product works. The desk and the work
 // pages both render it from this one function, so the two can't drift apart.
 export type Item =
   | { row: [string, string]; bad?: boolean }
